@@ -1,0 +1,110 @@
+---
+import './styleguide.css';
+import tailwindTheme from 'tailwindcss/theme.css?raw';
+import themeSource from '../../../resources/global.css?raw';
+
+import { readTheme } from '../theme-reader/styleguide-theme';
+import { copyValue, firstFont, typographyStyle } from '../theme-reader/styleguide-utils';
+
+const projectStyles = import.meta.glob(['/resources/**/*.css', '/src/**/*.css'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const { groups, typography, spacing, radii, effectGroups } = readTheme(themeSource, tailwindTheme, projectStyles, '/resources/global.css');
+
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Generating Styleguide</title>
+	</head>
+	<body class="sg:bg-neutral-100 sg:text-neutral-900 sg:font-sans sg:font-normal sg:antialiased sg:[font-variant-ligatures:none] sg:[font-feature-settings:'ss07'_1]">
+		<main class="sg:w-full sg:p-5">
+			<h1 class="sg:h1">Styleguide</h1>
+			<section class="sg:mt-5 sg:grid sg:gap-5" aria-label="Foundations">
+				{groups.length > 0 && (
+				<div class="sg:min-w-0 sg:w-full sg:rounded-xl sg:border sg:border-neutral-200 sg:bg-white sg:p-5">
+					<h2 class="sg:pb-3 sg:h2">Colors</h2>
+					{groups.map(({ name: groupName, colors }) => (
+						<div class="sg:mt-2 sg:min-w-0 sg:max-w-full">
+							<div class="sg:mt-2 sg:flex sg:flex-wrap sg:gap-2" role="region" aria-label={`${groupName} color scale`}>
+								{colors.map(({ name, aliases, roles, value }) => (
+									<div class="sg:flex sg:h-40 sg:w-[188px] sg:shrink-0 sg:flex-col sg:overflow-hidden sg:rounded-lg sg:border sg:border-neutral-200" data-color-roles={roles.join(', ')} data-color-name={name} data-color-aliases={aliases.join(', ')} data-color-value={value} tabindex="0">
+										<div class="sg:min-h-0 sg:flex-1" style={`background-color: ${value}`}></div>
+										<div class="sg:flex sg:shrink-0 sg:flex-col sg:gap-0.5 sg:border-t sg:border-neutral-200 sg:p-2 sg:label">
+											<span class="sg:truncate sg:font-medium">{name}</span>
+											<button class="sg:w-fit sg:max-w-full sg:cursor-pointer sg:truncate sg:rounded-sm sg:text-left sg:text-neutral-500 sg:hover:bg-neutral-100 sg:hover:text-neutral-950" type="button" data-copy-color aria-label={`Copy ${name} color value`}>{value || 'Unavailable'}</button>
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					))}
+				</div>
+				)}
+				{typography.length > 0 && (
+				<div class="sg:min-w-0 sg:w-full sg:rounded-xl sg:border sg:border-neutral-200 sg:bg-white sg:p-5">
+					<h2 class="sg:pb-3 sg:h2">Typography</h2>
+					<div class="sg:grid sg:gap-2">{typography.map(({ name, properties }) => (
+						<div class="sg:grid sg:gap-2 sg:rounded-lg sg:border sg:border-neutral-200 sg:p-4">
+							<span class="sg:label sg:font-medium sg:text-neutral-900">.{name}</span>
+							<div class="sg:overflow-x-auto" style={typographyStyle(properties)}>The quick brown fox jumps over the lazy dog.</div>
+							<div class="sg:label sg:flex sg:flex-col sg:gap-0.5 sg:text-neutral-500">{properties.map(({ property, source, value }) => {
+								const reference = source.match(/^var\(\s*(--[\w-]+)\s*\)$/)?.[1];
+								const displayed = copyValue(property === 'font-family' ? firstFont(value) : value);
+								return <span>{property}: {reference && <>{reference} (</>}<button type="button" class="sg:w-fit sg:max-w-full sg:cursor-pointer sg:truncate sg:rounded-sm sg:text-left sg:text-neutral-500 sg:hover:bg-neutral-100 sg:hover:text-neutral-950" data-copy-color data-copy-value={displayed}>{displayed}</button>{reference && ')'}</span>;
+							})}</div>
+						</div>
+					))}</div>
+				</div>
+				)}
+				{spacing.length > 0 && (
+				<div class="sg:min-w-0 sg:w-full sg:rounded-xl sg:border sg:border-neutral-200 sg:bg-white sg:p-5">
+					<h2 class="sg:pb-3 sg:h2">Spacing</h2>
+					<div class="sg:flex sg:flex-col sg:gap-2">{spacing.map(({ name, value }) => (
+						<div class="sg:w-full sg:shrink-0 sg:overflow-hidden sg:rounded-lg sg:border sg:border-neutral-200 sg:p-3 sg:label" data-spacing-name={name} data-spacing-value={value} data-spacing-resolved={copyValue(value)} tabindex="0">
+							<div class="sg:mb-3 sg:h-4 sg:bg-blue-500" style={`width: ${value}`}></div>
+							<div class="sg:font-medium">{name}</div><button type="button" class="sg:w-fit sg:max-w-full sg:cursor-pointer sg:truncate sg:rounded-sm sg:text-left sg:text-neutral-500 sg:hover:bg-neutral-100 sg:hover:text-neutral-950" data-copy-color data-copy-value={copyValue(value)}>{value}</button>
+						</div>
+					))}</div>
+				</div>
+				)}
+				{radii.length > 0 && (
+				<div class="sg:min-w-0 sg:w-full sg:rounded-xl sg:border sg:border-neutral-200 sg:bg-white sg:p-5">
+					<h2 class="sg:pb-3 sg:h2">Radius</h2>
+					<div class="sg:grid sg:max-w-[2148px] sg:grid-cols-[repeat(auto-fill,188px)] sg:gap-2">{radii.map(({ name, value }) => (
+						<div class="sg:flex sg:h-40 sg:w-[188px] sg:flex-col sg:overflow-hidden sg:rounded-lg sg:border sg:border-neutral-200 sg:label">
+							<div class="sg:flex sg:min-h-0 sg:flex-1 sg:items-center sg:justify-center sg:bg-neutral-100"><div class="sg:size-12 sg:border sg:border-neutral-200 sg:bg-white" style={`border-radius: ${value}`}></div></div>
+							<div class="sg:flex sg:shrink-0 sg:flex-col sg:gap-0.5 sg:border-t sg:border-neutral-200 sg:p-2"><div class="sg:truncate sg:font-medium">{name}</div><button type="button" class="sg:w-fit sg:max-w-full sg:cursor-pointer sg:truncate sg:rounded-sm sg:text-left sg:text-neutral-500 sg:hover:bg-neutral-100 sg:hover:text-neutral-950" data-copy-color data-copy-value={copyValue(value)}>{value}</button></div>
+						</div>
+					))}</div>
+				</div>
+				)}
+				{effectGroups.length > 0 && (
+				<div class="sg:min-w-0 sg:w-full sg:rounded-xl sg:border sg:border-neutral-200 sg:bg-white sg:p-5">
+					<h2 class="sg:pb-3 sg:h2">Effects</h2>
+					<div class="sg:grid sg:gap-2">{effectGroups.map((effects) => (
+						<div class="sg:grid sg:max-w-[2148px] sg:grid-cols-[repeat(auto-fill,188px)] sg:gap-2">{effects.map(({ name, value }) => (
+							<div class="sg:flex sg:h-40 sg:w-[188px] sg:flex-col sg:overflow-hidden sg:rounded-lg sg:border sg:border-neutral-200 sg:label">
+								<div class="sg:flex sg:min-h-0 sg:flex-1 sg:items-center sg:justify-center sg:overflow-hidden sg:bg-neutral-100">
+									<div class="sg:flex sg:size-12 sg:items-center sg:justify-center sg:rounded-md sg:border sg:border-neutral-200 sg:bg-white" style={name.startsWith('--text-shadow') ? `text-shadow: ${value}` : name.startsWith('--drop-shadow') ? `filter: drop-shadow(${value})` : name.startsWith('--blur') ? `filter: blur(${value})` : `box-shadow: ${value}`}>{name.startsWith('--text-shadow') && 'Aa'}</div>
+								</div>
+								<div class="sg:flex sg:shrink-0 sg:flex-col sg:gap-0.5 sg:border-t sg:border-neutral-200 sg:p-2"><div class="sg:truncate sg:font-medium">{name}</div><button type="button" class="sg:w-fit sg:max-w-full sg:cursor-pointer sg:truncate sg:rounded-sm sg:text-left sg:text-neutral-500 sg:hover:bg-neutral-100 sg:hover:text-neutral-950" title={value} data-copy-color data-copy-value={copyValue(value)}>{value}</button></div>
+							</div>
+						))}</div>
+					))}</div>
+				</div>
+				)}
+			</section>
+		</main>
+		<div class="sg:fixed sg:z-20 sg:max-w-[min(720px,calc(100vw-16px))] sg:rounded-md sg:bg-neutral-900 sg:p-2 sg:label sg:text-neutral-50 sg:whitespace-pre-line sg:break-words sg:pointer-events-none" data-semantic-tooltip role="tooltip" hidden></div>
+		<div class="sg:fixed sg:z-10 sg:rounded-md sg:bg-neutral-900 sg:px-2 sg:py-1.5 sg:label sg:text-neutral-50 sg:pointer-events-none" data-copy-tooltip role="status" aria-live="polite" hidden></div>
+	</body>
+</html>
+
+
+<script>
+	import './styleguide-client';
+</script>
+

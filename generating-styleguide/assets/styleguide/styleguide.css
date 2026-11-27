@@ -1,0 +1,25 @@
+@import "tailwindcss" prefix(sg);
+
+@font-face {
+  font-family: "Styleguide Inter";
+  src: url('/fonts/InterVariable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Styleguide Inter", sans-serif;
+}
+
+@utility h1 {
+  @apply sg:font-sans sg:text-2xl sg:font-medium;
+}
+
+@utility h2 {
+  @apply sg:font-sans sg:text-xl sg:font-medium;
+}
+
+@utility label {
+  @apply sg:font-sans sg:text-xs sg:font-normal;
+}
